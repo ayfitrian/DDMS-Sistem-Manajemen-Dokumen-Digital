@@ -114,6 +114,20 @@ class DatabaseSeeder extends Seeder
         }
 
         if (Document::withTrashed()->count() > 0) {
+            DocumentVersion::query()->with('document')->chunkById(50, function ($versions) use ($disk) {
+                foreach ($versions as $version) {
+                    if ($version->document && ! Storage::disk($disk)->exists($version->file_path)) {
+                        $pdfBinary = $this->generateSamplePdf(
+                            $version->document->document_number,
+                            $version->document->title,
+                            $version->version_number,
+                            $version->change_note ?? 'Berkas demonstrasi.'
+                        );
+                        Storage::disk($disk)->put($version->file_path, $pdfBinary);
+                    }
+                }
+            });
+
             return;
         }
 

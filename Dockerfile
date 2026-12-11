@@ -2,6 +2,7 @@ FROM php:8.3-apache
 
 # Install system dependencies, PHP extensions, and Node.js 22
 RUN apt-get update && apt-get install -y \
+    ca-certificates \
     git \
     unzip \
     libzip-dev \
